@@ -23,7 +23,7 @@ Proyecto: predecir si una reserva de hotel se cancelará y optimizar el umbral d
 ```bash
 cp .env.example .env            # completa SNOWFLAKE_ACCOUNT, SNOWFLAKE_USER, SNOWFLAKE_PASSWORD, SNOWFLAKE_ROLE, SNOWFLAKE_WAREHOUSE, SNOWFLAKE_DATABASE y SNOWFLAKE_SCHEMA
 ```
-`SNOWFLAKE_ACCOUNT` es el identificador sin `.snowflakecomputing.com` (por ejemplo `xy12345.us-east-1`). Deja `OPENAI_API_KEY=` en blanco (el experimento LLM corre de forma local sin llamadas externas).
+`SNOWFLAKE_ACCOUNT` es el identificador sin `.snowflakecomputing.com` (por ejemplo `xy12345.us-east-1`). La prueba del LLM del notebook 03 usa Gemini con el nivel gratuito de Google AI Studio: crea una clave en aistudio.google.com y complétala en `GEMINI_API_KEY` (no requiere tarjeta).
 
 ### 2. Levantar la infraestructura de tracking (MLflow + Postgres)
 ```bash
