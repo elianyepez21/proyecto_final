@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${MLFLOW_POSTGRES_USER:-mlflow}
-      POSTGRES_PASSWORD: ${MLFLOW_POSTGRES_PASSWORD:-mlflow_secret_password}
+      POSTGRES_PASSWORD: ${MLFLOW_POSTGRES_PASSWORD:?Defina MLFLOW_POSTGRES_PASSWORD en .env}
       POSTGRES_DB: ${MLFLOW_POSTGRES_DB:-mlflow_db}
     volumes:
       - mlflow_pgdata:/var/lib/postgresql/data
@@ -25,7 +25,7 @@ services:
     ports:
       - "5000:5000"
     environment:
-      MLFLOW_BACKEND_STORE_URI: postgresql://${MLFLOW_POSTGRES_USER:-mlflow}:${MLFLOW_POSTGRES_PASSWORD:-mlflow_secret_password}@mlflow-db:5432/${MLFLOW_POSTGRES_DB:-mlflow_db}
+      MLFLOW_BACKEND_STORE_URI: postgresql://${MLFLOW_POSTGRES_USER:-mlflow}:${MLFLOW_POSTGRES_PASSWORD:?Defina MLFLOW_POSTGRES_PASSWORD en .env}@mlflow-db:5432/${MLFLOW_POSTGRES_DB:-mlflow_db}
     volumes:
       - ./mlartifacts:/mlartifacts
     command: >
@@ -33,7 +33,7 @@ services:
       mlflow server
       --host 0.0.0.0
       --port 5000
-      --backend-store-uri postgresql://${MLFLOW_POSTGRES_USER:-mlflow}:${MLFLOW_POSTGRES_PASSWORD:-mlflow_secret_password}@mlflow-db:5432/${MLFLOW_POSTGRES_DB:-mlflow_db}
+      --backend-store-uri postgresql://${MLFLOW_POSTGRES_USER:-mlflow}:${MLFLOW_POSTGRES_PASSWORD:?Defina MLFLOW_POSTGRES_PASSWORD en .env}@mlflow-db:5432/${MLFLOW_POSTGRES_DB:-mlflow_db}
       --artifacts-destination /mlartifacts
       --serve-artifacts"
 

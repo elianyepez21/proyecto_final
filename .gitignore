@@ -8,3 +8,4 @@ mlartifacts/
 .DS_Store
 pgdata/
 modelos/
+backup_pset3_v1/
