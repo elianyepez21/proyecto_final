@@ -1,0 +1,20 @@
+{
+  "champion": "XGBoost",
+  "challenger": "LightGBM",
+  "diferencia_cv": 0.0024999999999999467,
+  "desviacion_pliegues": 0.0311,
+  "supera_variacion": false,
+  "umbrales": {
+    "XGBoost": 0.18,
+    "LightGBM": 0.15
+  },
+  "referencias_usd": {
+    "No intervenir (0 USD)": 0.0,
+    "Intervenir en todas": 775548.956,
+    "Regla de negocio (Non Refund o lead_time > 180)": 269563.50800000003
+  },
+  "supuestos": {
+    "efectividad": 0.2,
+    "costo": 10.0
+  }
+}
