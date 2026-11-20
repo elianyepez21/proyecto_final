@@ -1,0 +1,13 @@
+modelo,feature,PR-AUC con,PR-AUC sin,aporte,pliegues a favor
+LogisticRegression,log_lead_time,0.5477,0.5373,0.0105,5/5
+LogisticRegression,ratio_cancelacion_previa,0.5477,0.5448,0.0029,3/5
+LogisticRegression,adr_por_huesped,0.5477,0.5472,0.0005,3/5
+LogisticRegression,ratio_noches_fin_semana,0.5477,0.5478,-0.0,3/5
+LogisticRegression,total_noches,0.5477,0.5477,0.0001,4/5
+LogisticRegression,TODAS,0.5477,0.5327,0.0151,5/5
+XGBoost,log_lead_time,0.5931,0.5931,0.0,0/5
+XGBoost,ratio_cancelacion_previa,0.5931,0.5917,0.0014,3/5
+XGBoost,adr_por_huesped,0.5931,0.5888,0.0044,2/5
+XGBoost,ratio_noches_fin_semana,0.5931,0.5957,-0.0025,1/5
+XGBoost,total_noches,0.5931,0.5931,0.0,0/5
+XGBoost,TODAS,0.5931,0.5931,0.0,3/5
