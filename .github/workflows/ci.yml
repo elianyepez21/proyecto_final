@@ -11,7 +11,9 @@ jobs:
         with: { python-version: "3.14", cache: pip, cache-dependency-path: api/requirements.txt }
       - name: Dependencias (mismas versiones que el champion) y protobuf para el conector de Snowflake
         run: |
-          pip install -r api/requirements.txt pytest httpx scipy
+          grep -v '^mlflow-skinny' api/requirements.txt > /tmp/req_ci.txt
+          pip install -r /tmp/req_ci.txt pytest httpx scipy
+          pip install mlflow-skinny==2.17.2
           pip install "protobuf>=6.32.1,<7"
       - name: Pruebas (contrato, modelo real sobre muestra real, comportamiento, deriva, fallback)
         run: pytest -q

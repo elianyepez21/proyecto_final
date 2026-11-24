@@ -25,18 +25,23 @@ CONTADORES = {"peticiones": 0, "errores": 0, "predicciones": 0}
 
 
 def cargar_modelo(uri: str = None):
-    """Carga models:/<proyecto>-modelo@champion (o un path local en pruebas)."""
+    """Carga models:/<proyecto>-modelo@champion (o un path local en pruebas).
+
+    El cliente MLflow 2.17 no resuelve el alias en get_model_info, así que el alias se traduce primero a la versión
+    concreta (models:/<nombre>/<versión>) y esa URI se usa para cargar el modelo y leer su firma."""
     uri = uri or config.MODELO_URI
     try:
+        mv = None
+        uri_carga = uri
         if uri.startswith("models:/"):
             mlflow.set_tracking_uri(config.MLFLOW_TRACKING_URI)
-        modelo = mlflow.sklearn.load_model(uri)
-        ESTADO.update(modelo=modelo, error_carga=None, cargado_en=time.time())
-        # trazabilidad: versión, run_id y umbral
-        if uri.startswith("models:/"):
             cli = mlflow.MlflowClient()
             nombre, _, alias = uri.removeprefix("models:/").partition("@")
             mv = cli.get_model_version_by_alias(nombre, alias)
+            uri_carga = f"models:/{nombre}/{mv.version}"
+        modelo = mlflow.sklearn.load_model(uri_carga)
+        columnas = columnas_firma(uri_carga)
+        if mv is not None:  # trazabilidad: versión, run_id y umbral
             run = cli.get_run(mv.run_id)
             ESTADO.update(version=str(mv.version), run_id=mv.run_id,
                           dataset_hash=run.data.tags.get("dataset_hash"),
@@ -45,9 +50,10 @@ def cargar_modelo(uri: str = None):
             info = mlflow.models.get_model_info(uri)
             ESTADO.update(version="local", run_id=info.run_id or "local",
                           umbral=float((info.metadata or {}).get("umbral_negocio", config.UMBRAL_DEFAULT)))
-        ESTADO["columnas"] = columnas_firma(uri)
+        ESTADO.update(modelo=modelo, columnas=columnas, error_carga=None, cargado_en=time.time())
     except Exception as e:  # noqa: BLE001
         ESTADO.update(modelo=None, error_carga=str(e))
+        print(f"[api] ERROR al cargar el modelo {uri}: {type(e).__name__}: {e}", flush=True)
 
 
 @asynccontextmanager
