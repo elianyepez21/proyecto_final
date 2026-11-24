@@ -1,0 +1,16 @@
+# Versiones fijadas = las del entorno donde se entrenó y registró el champion (PSet 3), porque el modelo se carga
+# desde un pickle de scikit-learn/XGBoost: otra versión puede fallar o cambiar las probabilidades.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+pandas==3.1.1
+numpy==2.5.5
+scikit-learn==1.9.1
+xgboost==3.4.1
+lightgbm>=4.5
+cloudpickle==3.1.2
+# Cliente MLflow liviano igual al servidor (2.17.2); la versión completa exige pyarrow<18 (sin paquete para Python 3.14)
+mlflow-skinny==2.17.2
+snowflake-connector-python>=5.2.0
+python-dotenv>=1.0.1
+# mlflow-skinny declara protobuf<6 pero el conector de Snowflake exige >=6.32.1: se instala después (ver Dockerfile/CI)

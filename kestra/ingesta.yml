@@ -1,0 +1,10 @@
+id: ingesta
+namespace: hoteles
+description: "Refresca la OBT (HOTELS_DB.OBT.OBT_RESERVAS) ejecutando el flujo de PSet 2 (Spark/dbt) y deja el snapshot disponible. Enlaza al repo de PSet 2."
+tasks:
+  - id: lanzar_pset2
+    type: io.kestra.plugin.core.flow.Subflow
+    namespace: hoteles
+    flowId: pipeline_principal   # ajustar al id del flujo orquestador de su PSet 2
+    wait: true
+    transmitFailed: true

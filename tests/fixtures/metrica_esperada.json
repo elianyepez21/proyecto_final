@@ -1,0 +1,7 @@
+{
+  "pr_auc_esperada": 0.648267781995903,
+  "filas_test": 3000,
+  "tolerancia": 1e-06,
+  "champion_version": "1",
+  "run_id": "4552f1662f0c485c9672b7abffddc4b8"
+}

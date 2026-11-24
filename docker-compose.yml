@@ -1,3 +1,6 @@
+# Stack del Proyecto Final (PSet 4) sobre el compose del PSet 3: MLflow (+Postgres), API, Kestra (+Postgres),
+# Spark y dashboard. Los servicios mlflow-db y mlflow son los del PSet 3 SIN cambios (conservan el volumen con el
+# Model Registry). Credenciales: todo viene de .env (no hay contraseñas por defecto en el repo).
 services:
   mlflow-db:
     image: postgres:15-alpine
@@ -37,5 +40,86 @@ services:
       --artifacts-destination /mlartifacts
       --serve-artifacts"
 
+  api:
+    build: { context: ., dockerfile: api/Dockerfile }
+    image: cancelaciones-api:local
+    container_name: pset4_api
+    restart: unless-stopped
+    depends_on: [mlflow]
+    ports: ["8000:8000"]
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MODELO_URI: models:/cancelacion-hoteles-modelo@champion
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?Defina ADMIN_TOKEN en .env}
+      SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT}
+      SNOWFLAKE_USER: ${SNOWFLAKE_USER}
+      SNOWFLAKE_PASSWORD: ${SNOWFLAKE_PASSWORD}
+      SNOWFLAKE_ROLE: ${SNOWFLAKE_ROLE}
+      SNOWFLAKE_WAREHOUSE: ${SNOWFLAKE_WAREHOUSE}
+      SNOWFLAKE_DATABASE: ${SNOWFLAKE_DATABASE:-HOTELS_DB}
+
+  kestra-db:
+    image: postgres:15-alpine
+    container_name: pset4_kestra_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kestra
+      POSTGRES_PASSWORD: ${KESTRA_POSTGRES_PASSWORD:?Defina KESTRA_POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: kestra
+    volumes: [kestra_pgdata:/var/lib/postgresql/data]
+
+  kestra:
+    build: { context: ., dockerfile: kestra/Dockerfile }
+    image: kestra-proyecto:local
+    container_name: pset4_kestra
+    restart: unless-stopped
+    command: server standalone
+    depends_on: [kestra-db, mlflow, api]
+    ports: ["8080:8080"]
+    user: root
+    env_file: [.env]          # incluye las variables SECRET_*_B64 → secretos de Kestra (ver scripts/secretos_kestra.py)
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      KESTRA_CONFIGURATION: |
+        datasources:
+          postgres:
+            url: jdbc:postgresql://kestra-db:5432/kestra
+            driverClassName: org.postgresql.Driver
+            username: kestra
+            password: ${KESTRA_POSTGRES_PASSWORD}
+        kestra:
+          repository: { type: postgres }
+          queue: { type: postgres }
+          storage: { type: local, local: { basePath: /app/storage } }
+          tasks: { tmpDir: { path: /tmp/kestra-wd/tmp } }
+    volumes:
+      - ./:/workspace
+      - kestra_storage:/app/storage
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /tmp/kestra-wd:/tmp/kestra-wd
+
+  # Spark (ingesta de la OBT, PSet 2): clúster mínimo standalone usado por el flujo `ingesta`
+  spark-master:
+    image: apache/spark:3.5.3
+    container_name: pset4_spark_master
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
+    ports: ["8081:8080", "7077:7077"]
+
+  spark-worker:
+    image: apache/spark:3.5.3
+    container_name: pset4_spark_worker
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077
+    depends_on: [spark-master]
+
+  dashboard:
+    image: python:3.12-slim
+    container_name: pset4_dashboard
+    working_dir: /workspace
+    command: bash -c "pip install -q streamlit pandas plotly && streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0"
+    ports: ["8501:8501"]
+    volumes: ["./:/workspace"]
+
 volumes:
   mlflow_pgdata:
+  kestra_pgdata:
+  kestra_storage:

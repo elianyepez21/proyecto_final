@@ -1,0 +1,20 @@
+id: produccion_lotes
+namespace: hoteles
+description: "Simula producción: parte el conjunto posterior al corte (Test 2017) en 8 lotes mensuales, los envía a la API (que registra cada predicción en PREDICCIONES), calcula métricas y deriva y guarda exports. El lote 6 lleva deriva inducida."
+labels: { proyecto: cancelaciones }
+inputs:
+  - { id: lotes, type: INT, defaults: 8 }
+  - { id: lote_deriva, type: INT, defaults: 6 }
+tasks:
+  - id: simular
+    type: io.kestra.plugin.scripts.shell.Commands
+    taskRunner: { type: io.kestra.plugin.core.runner.Process }
+    workingDir: /workspace
+    commands:
+      - python -m monitoreo.simular --api http://api:8000 --lotes {{ inputs.lotes }} --lote-deriva {{ inputs.lote_deriva }} --salida docs
+    retry: { type: constant, interval: PT30S, maxAttempt: 2 }
+errors:
+  - id: aviso_fallo
+    type: io.kestra.plugin.core.log.Log
+    level: ERROR
+    message: "Falló produccion_lotes {{ execution.id }}"

@@ -1,0 +1,17 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.14", cache: pip, cache-dependency-path: api/requirements.txt }
+      - name: Dependencias (mismas versiones que el champion) y protobuf para el conector de Snowflake
+        run: |
+          pip install -r api/requirements.txt pytest httpx scipy
+          pip install "protobuf>=6.32.1,<7"
+      - name: Pruebas (contrato, modelo real sobre muestra real, comportamiento, deriva, fallback)
+        run: pytest -q

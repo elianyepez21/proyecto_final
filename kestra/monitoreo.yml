@@ -1,0 +1,31 @@
+id: monitoreo
+namespace: hoteles
+description: "Guarda en Snowflake (tabla MONITOREO) las métricas por lote y publica las alertas; corre tras cada lote de producción."
+triggers:
+  - id: tras_produccion
+    type: io.kestra.plugin.core.trigger.Flow
+    conditions:
+      - type: io.kestra.plugin.core.condition.ExecutionFlowCondition
+        namespace: hoteles
+        flowId: produccion_lotes
+      - type: io.kestra.plugin.core.condition.ExecutionStatusCondition
+        in: [SUCCESS]
+tasks:
+  - id: a_snowflake
+    type: io.kestra.plugin.scripts.shell.Commands
+    taskRunner: { type: io.kestra.plugin.core.runner.Process }
+    workingDir: /workspace
+    env:
+      SNOWFLAKE_ACCOUNT: "{{ secret('SNOWFLAKE_ACCOUNT') }}"
+      SNOWFLAKE_USER: "{{ secret('SNOWFLAKE_USER') }}"
+      SNOWFLAKE_PASSWORD: "{{ secret('SNOWFLAKE_PASSWORD') }}"
+      SNOWFLAKE_ROLE: "{{ secret('SNOWFLAKE_ROLE') }}"
+      SNOWFLAKE_WAREHOUSE: "{{ secret('SNOWFLAKE_WAREHOUSE') }}"
+    commands:
+      - python -m monitoreo.cargar_snowflake --monitoreo docs/monitoreo.csv --alertas docs/alertas.csv
+  - id: resumen_alertas
+    type: io.kestra.plugin.scripts.shell.Commands
+    taskRunner: { type: io.kestra.plugin.core.runner.Process }
+    workingDir: /workspace
+    commands:
+      - python -c "import pandas as pd; a=pd.read_csv('docs/alertas.csv'); print(a.groupby(['lote_id','severidad']).size())"

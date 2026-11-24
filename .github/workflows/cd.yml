@@ -1,0 +1,28 @@
+name: cd
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+jobs:
+  publicar:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.workflow_run.head_sha }}" }
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - id: meta
+        run: echo "imagen=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/cancelaciones-api" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: api/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.imagen }}:${{ github.event.workflow_run.head_sha }}
+            ${{ steps.meta.outputs.imagen }}:latest
+# El código se despliega solo (imagen etiquetada por commit). El MODELO NO: la API carga models:/...@champion
+# al arrancar; cambiar de modelo = mover el alias en MLflow + POST /admin/recargar (promoción humana).

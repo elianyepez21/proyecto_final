@@ -1,0 +1,32 @@
+id: reentrenamiento
+namespace: hoteles
+description: "Reentrena con el mismo src/pipeline.py y los hiperparámetros del champion, registra challenger, aplica la regla de promoción y pide aprobación humana antes de mover el alias."
+inputs:
+  - { id: razon, type: STRING, defaults: "PR-AUC bajo el piso de CV en 2 lotes consecutivos" }
+  - { id: ventana_meses, type: INT, defaults: 12 }
+triggers:
+  - id: calendario_trimestral        # criterio alterno: calendario (revisión trimestral)
+    type: io.kestra.plugin.core.trigger.Schedule
+    cron: "0 6 1 */3 *"
+    disabled: true
+tasks:
+  - id: entrenar_challenger
+    type: io.kestra.plugin.scripts.shell.Commands
+    taskRunner: { type: io.kestra.plugin.core.runner.Process }
+    workingDir: /workspace
+    commands:
+      - python -m src.reentrenar_cli --razon "{{ inputs.razon }}" --ventana-meses {{ inputs.ventana_meses }} --salida docs/ultimo_reentrenamiento.json
+    outputFiles: ["docs/ultimo_reentrenamiento.json"]
+  - id: aprobacion_humana
+    type: io.kestra.plugin.core.flow.Pause
+    description: "Revisar docs/ultimo_reentrenamiento.json (champion vs challenger en el mismo lote). Reanudar = aprobar; cancelar = rechazar."
+  - id: promover_alias
+    type: io.kestra.plugin.scripts.shell.Commands
+    taskRunner: { type: io.kestra.plugin.core.runner.Process }
+    workingDir: /workspace
+    commands:
+      - |
+        V=$(python -c "import json;print(json.load(open('docs/ultimo_reentrenamiento.json'))['version_challenger'])")
+        python -m src.reentrenar --promover $V
+      - |
+        curl -s -X POST "http://api:8000/admin/recargar" -H "x-admin-token: {{ secret('ADMIN_TOKEN') }}"

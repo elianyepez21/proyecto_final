@@ -1,0 +1,56 @@
+artifact_path: model
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.14.7
+  sklearn:
+    code: null
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
+    sklearn_version: 1.9.1
+mlflow_version: 2.17.2
+model_size_bytes: 2355356
+model_uuid: bd227e9ca3704446ad4aa50006ccf27b
+run_id: 4552f1662f0c485c9672b7abffddc4b8
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "double", "name": "agent_id", "required": true}, {"type": "long",
+    "name": "lead_time", "required": true}, {"type": "long", "name": "noches_fin_semana",
+    "required": true}, {"type": "long", "name": "noches_semana", "required": true},
+    {"type": "long", "name": "noches_total", "required": true}, {"type": "long", "name":
+    "adultos", "required": true}, {"type": "long", "name": "ninos", "required": true},
+    {"type": "long", "name": "bebes", "required": true}, {"type": "long", "name":
+    "huespedes_total", "required": true}, {"type": "double", "name": "adr", "required":
+    true}, {"type": "double", "name": "ingreso_estimado", "required": true}, {"type":
+    "long", "name": "es_cliente_repetido", "required": true}, {"type": "long", "name":
+    "cancelaciones_previas", "required": true}, {"type": "long", "name": "reservas_previas_no_canceladas",
+    "required": true}, {"type": "long", "name": "dias_lista_espera", "required": true},
+    {"type": "boolean", "name": "tiene_agente", "required": true}, {"type": "boolean",
+    "name": "tiene_empresa", "required": true}, {"type": "boolean", "name": "adr_invalido",
+    "required": true}, {"type": "boolean", "name": "es_tarifa_cero", "required": true},
+    {"type": "boolean", "name": "sin_noches", "required": true}, {"type": "long",
+    "name": "n_filas_identicas", "required": true}, {"type": "string", "name": "hotel_nombre",
+    "required": true}, {"type": "long", "name": "anio", "required": true}, {"type":
+    "long", "name": "trimestre", "required": true}, {"type": "long", "name": "mes",
+    "required": true}, {"type": "long", "name": "dia", "required": true}, {"type":
+    "long", "name": "semana_iso", "required": true}, {"type": "long", "name": "dia_semana",
+    "required": true}, {"type": "boolean", "name": "es_fin_de_semana", "required":
+    true}, {"type": "boolean", "name": "es_temporada_alta", "required": true}, {"type":
+    "string", "name": "segmento_mercado", "required": true}, {"type": "string", "name":
+    "canal_distribucion", "required": true}, {"type": "string", "name": "pais_codigo",
+    "required": true}, {"type": "string", "name": "tipo_cliente", "required": true},
+    {"type": "string", "name": "tipo_deposito", "required": true}, {"type": "string",
+    "name": "tipo_habitacion_reservada", "required": true}, {"type": "string", "name":
+    "plan_comida", "required": true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float32", "shape": [-1]}}]'
+  params: null
+utc_time_created: '2026-11-20 02:04:42.418230'

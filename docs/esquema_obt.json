@@ -1,0 +1,243 @@
+{
+  "filas": 87230,
+  "dataset_hash": "4446559379a21644",
+  "columna_fecha": "fecha",
+  "columnas": {
+    "booking_key": "str",
+    "agent_id": "float64",
+    "lead_time": "int64",
+    "noches_fin_semana": "int64",
+    "noches_semana": "int64",
+    "noches_total": "int64",
+    "adultos": "int64",
+    "ninos": "int64",
+    "bebes": "int64",
+    "huespedes_total": "int64",
+    "adr": "float64",
+    "ingreso_estimado": "float64",
+    "es_cliente_repetido": "int64",
+    "cancelaciones_previas": "int64",
+    "reservas_previas_no_canceladas": "int64",
+    "dias_lista_espera": "int64",
+    "tiene_agente": "bool",
+    "tiene_empresa": "bool",
+    "adr_invalido": "bool",
+    "es_tarifa_cero": "bool",
+    "sin_noches": "bool",
+    "n_filas_identicas": "int64",
+    "hotel_nombre": "str",
+    "fecha": "datetime64[s]",
+    "anio": "int64",
+    "trimestre": "int64",
+    "mes": "int64",
+    "dia": "int64",
+    "semana_iso": "int64",
+    "dia_semana": "int64",
+    "es_fin_de_semana": "bool",
+    "es_temporada_alta": "bool",
+    "segmento_mercado": "str",
+    "canal_distribucion": "str",
+    "pais_codigo": "str",
+    "tipo_cliente": "str",
+    "tipo_deposito": "str",
+    "tipo_habitacion_reservada": "str",
+    "plan_comida": "str",
+    "conjunto": "str",
+    "is_canceled": "int64"
+  },
+  "ingreso_igual_adr_por_noches": 0.9999770721082196,
+  "temporada_alta_por_mes": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0,
+    "6": 1.0,
+    "7": 1.0,
+    "8": 1.0,
+    "9": 1.0,
+    "10": 0.0,
+    "11": 0.0,
+    "12": 0.0
+  },
+  "fin_de_semana_por_dia_semana": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0,
+    "6": 1.0,
+    "7": 1.0
+  },
+  "calendario_coincide": {
+    "anio": 1.0,
+    "mes": 1.0,
+    "dia": 1.0,
+    "trimestre": 1.0,
+    "semana_iso": 1.0,
+    "dia_semana_iso": 1.0
+  },
+  "tasa_cancelacion_por_conjunto": {
+    "test": 0.3194764960642367,
+    "train": 0.2500674496825368
+  },
+  "valores_categoricas": {
+    "hotel_nombre": [
+      "City Hotel",
+      "Resort Hotel"
+    ],
+    "segmento_mercado": [
+      "Aviation",
+      "Complementary",
+      "Corporate",
+      "Direct",
+      "Groups",
+      "Offline TA/TO",
+      "Online TA",
+      "Undefined"
+    ],
+    "canal_distribucion": [
+      "Corporate",
+      "Direct",
+      "GDS",
+      "TA/TO",
+      "Undefined"
+    ],
+    "tipo_cliente": [
+      "Contract",
+      "Group",
+      "Transient",
+      "Transient-Party"
+    ],
+    "tipo_deposito": [
+      "No Deposit",
+      "Non Refund",
+      "Refundable"
+    ],
+    "tipo_habitacion_reservada": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "L"
+    ],
+    "plan_comida": [
+      "BB",
+      "FB",
+      "HB",
+      "SC"
+    ],
+    "conjunto": [
+      "test",
+      "train"
+    ]
+  },
+  "rangos_numericos": {
+    "agent_id": [
+      1.0,
+      535.0
+    ],
+    "lead_time": [
+      0.0,
+      737.0
+    ],
+    "noches_fin_semana": [
+      0.0,
+      19.0
+    ],
+    "noches_semana": [
+      0.0,
+      50.0
+    ],
+    "noches_total": [
+      0.0,
+      69.0
+    ],
+    "adultos": [
+      0.0,
+      55.0
+    ],
+    "ninos": [
+      0.0,
+      10.0
+    ],
+    "bebes": [
+      0.0,
+      10.0
+    ],
+    "huespedes_total": [
+      1.0,
+      55.0
+    ],
+    "adr": [
+      0.0,
+      510.0
+    ],
+    "ingreso_estimado": [
+      0.0,
+      7590.0
+    ],
+    "es_cliente_repetido": [
+      0.0,
+      1.0
+    ],
+    "cancelaciones_previas": [
+      0.0,
+      26.0
+    ],
+    "reservas_previas_no_canceladas": [
+      0.0,
+      72.0
+    ],
+    "dias_lista_espera": [
+      0.0,
+      391.0
+    ],
+    "n_filas_identicas": [
+      1.0,
+      180.0
+    ],
+    "anio": [
+      2015.0,
+      2017.0
+    ],
+    "trimestre": [
+      1.0,
+      4.0
+    ],
+    "mes": [
+      1.0,
+      12.0
+    ],
+    "dia": [
+      1.0,
+      31.0
+    ],
+    "semana_iso": [
+      1.0,
+      53.0
+    ],
+    "dia_semana": [
+      1.0,
+      7.0
+    ],
+    "is_canceled": [
+      0.0,
+      1.0
+    ]
+  },
+  "rango_fechas_por_conjunto": {
+    "test": [
+      "2017-01-01",
+      "2017-08-31"
+    ],
+    "train": [
+      "2015-07-01",
+      "2016-12-31"
+    ]
+  }
+}
