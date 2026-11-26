@@ -1,0 +1,15 @@
+lote_id,metrica,valor,umbral,severidad,accion,responsable
+L01,psi_max,0.4489,0.25,ADVERTENCIA,"Revisar feature; si crítico, evaluar reentrenamiento",Ciencia de datos
+L02,psi_max,0.2875,0.25,ADVERTENCIA,"Revisar feature; si crítico, evaluar reentrenamiento",Ciencia de datos
+L03,psi_max_vs_anterior,0.3501,0.25,ADVERTENCIA,Cambio brusco de datos: revisar ingesta y fuente,Ingeniería de datos
+L04,psi_max,0.2546,0.25,ADVERTENCIA,"Revisar feature; si crítico, evaluar reentrenamiento",Ciencia de datos
+L05,psi_max,0.3669,0.25,ADVERTENCIA,"Revisar feature; si crítico, evaluar reentrenamiento",Ciencia de datos
+L06,psi_max,2.5884,1.0,CRITICA,"Revisar feature; si crítico, evaluar reentrenamiento",Ciencia de datos
+L06,psi_max_vs_anterior,0.9749,0.5,CRITICA,Cambio brusco de datos: revisar ingesta y fuente,Ingeniería de datos
+L06,pr_auc_lote,0.4957,0.5306,CRITICA,Comparar vs piso CV; N lotes seguidos => reentrenar,Ciencia de datos
+L06,tasa_positivos_predichos_delta,0.1543,0.1,ADVERTENCIA,Posible deriva de predicción o de datos,Ciencia de datos
+L07,psi_max,1.4417,1.0,CRITICA,"Revisar feature; si crítico, evaluar reentrenamiento",Ciencia de datos
+L07,psi_max_vs_anterior,1.1604,0.5,CRITICA,Cambio brusco de datos: revisar ingesta y fuente,Ingeniería de datos
+L07,tasa_positivos_predichos_delta,0.1533,0.1,ADVERTENCIA,Posible deriva de predicción o de datos,Ciencia de datos
+L08,psi_max,1.8117,1.0,CRITICA,"Revisar feature; si crítico, evaluar reentrenamiento",Ciencia de datos
+L08,tasa_positivos_predichos_delta,0.1786,0.1,ADVERTENCIA,Posible deriva de predicción o de datos,Ciencia de datos

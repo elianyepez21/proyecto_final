@@ -11,7 +11,7 @@ DDL_PREDICCIONES = f"""
 CREATE TABLE IF NOT EXISTS {config.TABLA_PREDICCIONES} (
   PREDICCION_ID VARCHAR, TS_UTC TIMESTAMP_NTZ, ID_EXTERNO VARCHAR, LOTE_ID VARCHAR,
   MODELO_NOMBRE VARCHAR, MODELO_VERSION VARCHAR, RUN_ID VARCHAR, DATASET_HASH VARCHAR,
-  MOTOR VARCHAR, PROBABILIDAD FLOAT, UMBRAL FLOAT, ACCION VARCHAR, ENTRADA VARIANT
+  MOTOR VARCHAR, PROBABILIDAD FLOAT, UMBRAL FLOAT, ACCION VARCHAR, ENTRADA VARCHAR
 )"""
 
 
@@ -38,7 +38,7 @@ def registrar(filas: List[dict]) -> str:
             cur.executemany(
                 f"INSERT INTO {config.TABLA_PREDICCIONES} (PREDICCION_ID,TS_UTC,ID_EXTERNO,LOTE_ID,MODELO_NOMBRE,"
                 "MODELO_VERSION,RUN_ID,DATASET_HASH,MOTOR,PROBABILIDAD,UMBRAL,ACCION,ENTRADA) "
-                "SELECT %s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,PARSE_JSON(%s)",
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
                 [(f["prediccion_id"], f["ts_utc"], f.get("id_externo"), f.get("lote_id"), f["modelo_nombre"],
                   f["modelo_version"], f["run_id"], f.get("dataset_hash"), f["motor"], f["probabilidad"],
                   f["umbral"], f["accion"], json.dumps(f["entrada"], default=str)) for f in filas])
