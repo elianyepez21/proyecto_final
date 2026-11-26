@@ -1,0 +1,35 @@
+{
+  "run_id": "4f7cf7e1d71a4150a4b1fe960be2d00e",
+  "version_challenger": "3",
+  "version_champion": "1",
+  "razon": "Ejercicio demostrativo tras la alerta del lote 6 (PR-AUC bajo el piso con PSI cr\u00edtico)",
+  "champion": {
+    "n": 3954,
+    "tasa_cancelacion_real": 0.36570561456752654,
+    "tasa_positivos_predichos": 0.7936267071320182,
+    "pr_auc": 0.6279539387021282,
+    "roc_auc": 0.7932178577652481,
+    "precision": 0.45666029318036966,
+    "recall": 0.9910096818810512,
+    "utilidad_usd": 195475.344,
+    "utilidad_intervenir_todas_usd": 188242.266
+  },
+  "challenger": {
+    "n": 3954,
+    "tasa_cancelacion_real": 0.36570561456752654,
+    "tasa_positivos_predichos": 0.7794638340920587,
+    "pr_auc": 0.6768141187943207,
+    "roc_auc": 0.8225283518742789,
+    "precision": 0.46398442569759896,
+    "recall": 0.9889349930843707,
+    "utilidad_usd": 196033.55599999998,
+    "utilidad_intervenir_todas_usd": 188242.266
+  },
+  "decision": {
+    "promover": false,
+    "delta_utilidad": 558.2119999999704,
+    "delta_pr_auc": 0.04886018009219251,
+    "cond_utilidad": false,
+    "cond_pr_auc": true
+  }
+}
