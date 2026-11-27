@@ -3,7 +3,7 @@
 > Respuesta a la observación del profesor en el PSet 1 (*Viabilidad de negocio*): «Incluye en esta sección cómo validarás el
 > impacto económico frente al proceso actual mediante un piloto A/B. La simulación con los datos de prueba no demuestra el
 > efecto de la intervención.» La observación es correcta: en la simulación (Test 2017) las cancelaciones ya ocurrieron y nadie
-> recibió el incentivo, así que la **efectividad** (20 %) y el **costo** (10 USD) de la utilidad son supuestos, no mediciones.
+> recibió el incentivo, así que la **efectividad** (20 %, escenario medio de PSet 1) y el **costo** (10 USD, supuesto propio que no viene de PSet 1) de la utilidad son supuestos, no mediciones.
 > Lo único que la simulación demuestra es que el modelo **selecciona** mejor que la regla actual a quién intervenir.
 
 ## Qué se quiere saber
