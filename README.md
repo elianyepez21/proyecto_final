@@ -6,7 +6,7 @@ efectividad 20 %, costo 10 USD). Ambos valores son **supuestos** hasta que el pi
 
 ## Estructura
 ```
-notebooks/     01-05 (PSet 3) · 06_produccion_monitoreo · 07_negocio_etica
+notebooks/     01-05 (PSet 3) · 06_simulacion_produccion · 07_analisis_monitoreo
 src/           datos.py · pipeline.py (PSet 3, sin cambios) · evaluacion.py · baseline.py · modelo.py · payload.py · simulacion.py · reentrenar.py
 api/           main.py · esquemas.py · Dockerfile · requirements.txt
 monitoreo/     deriva.py (PSI, KS, χ²) · alertas.py · simular.py · subgrupos.py · cargar_snowflake.py

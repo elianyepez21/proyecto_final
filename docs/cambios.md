@@ -42,5 +42,5 @@
 |---|---|---|---|
 | D-1 | Respuesta de `/predecir` | Devuelve `prediccion_id` (el mismo uuid que se guarda en `PROD.PREDICCIONES`), como pide la guía | `api/main.py`, `api/esquemas.py`, `tests/test_contrato.py` |
 | D-2 | Juicio humano (PSet 1) | Se revisó: reconfirmación e incentivo pasan a automáticos (el modelo marca ≈ 70 % de las reservas y aprobar cada una es inviable); el gerente de ingresos aprueba depósitos, anticipos, sobreventa y la promoción de modelos | `docs/etica_y_retiro.md`, memo §8 |
-| D-3 | Gráfico de resultado de negocio | Marca el lote con deriva inducida (L06) y el reentrenamiento (evaluado en L08, challenger no promovido, +0,29 %) | `notebooks/07_negocio_etica.ipynb`, `docs/fig_utilidad_lotes.png` |
+| D-3 | Gráfico de resultado de negocio | Marca el lote con deriva inducida (L06) y el reentrenamiento (evaluado en L08, challenger no promovido, +0,29 %) | `notebooks/07_analisis_monitoreo.ipynb`, `docs/fig_utilidad_lotes.png` |
 | D-4 | Memos e historial | Memos de los PSets 1–3 y pitch en `docs/historial/`; memo del PSet 4 con anexos en `docs/` | `docs/` |
