@@ -3,7 +3,7 @@ Uso: python scripts/secretos_kestra.py   (idempotente; no imprime valores)"""
 import base64
 from pathlib import Path
 
-CLAVES = ["SNOWFLAKE_ACCOUNT", "SNOWFLAKE_USER", "SNOWFLAKE_PASSWORD", "SNOWFLAKE_ROLE", "SNOWFLAKE_WAREHOUSE", "ADMIN_TOKEN"]
+CLAVES = ["SNOWFLAKE_ACCOUNT", "SNOWFLAKE_USER", "SNOWFLAKE_PASSWORD", "SNOWFLAKE_ROLE", "SNOWFLAKE_WAREHOUSE", "SNOWFLAKE_DATABASE", "ADMIN_TOKEN"]
 env = Path(".env")
 lineas = env.read_text(encoding="utf-8").splitlines()
 valores = dict(l.split("=", 1) for l in lineas if "=" in l and not l.startswith("#"))
