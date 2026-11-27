@@ -111,6 +111,13 @@ services:
     command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077
     depends_on: [spark-master]
 
+  # Imagen de Spark del PSet 2 (construye la OBT). No queda corriendo: la lanza el flujo hotel_03_elt_pipeline de Kestra.
+  # Construir con: docker compose build spark
+  spark:
+    build: { context: ./spark }
+    image: pset2-spark:latest
+    profiles: ["build"]
+
   dashboard:
     image: python:3.12-slim
     container_name: pset4_dashboard

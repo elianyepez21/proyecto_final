@@ -48,3 +48,10 @@ Total: 14 alertas (6 críticas). Lo que se observa:
 ## Cómo se une todo
 `produccion_lotes` (Kestra) → API `/predecir` (log en `PROD.PREDICCIONES`) → `monitoreo.simular` calcula métricas y deriva → `monitoreo` (Kestra)
 carga `MONITOREO` y `ALERTAS` en Snowflake → dashboard (`dashboard/app.py`) lee los CSV de `docs/`.
+
+## Diagnóstico y acción según entradas y desempeño (sección 6.2 de la guía)
+| Entradas | Desempeño | Diagnóstico | Acción en este proyecto | Observado |
+|---|---|---|---|---|
+| Cambian (PSI > 0,25) | Se mantiene (PR-AUC sobre el piso 0,558) | Deriva de datos sin impacto | Investigar la variable; **no** reentrenar | L01–L05, L07, L08 (estacionalidad de adr) |
+| Cambian (PSI crítico, cambio brusco) | Cae (PR-AUC bajo 0,531) | Deriva de datos con impacto | Reentrenar con aprobación humana | L06 |
+| Estables | Cae | Deriva conceptual | Reentrenar y revisar el objetivo/regla de negocio | No apareció aislada; L06 mezcla ambas (z = −4,3 respecto de la CV) |

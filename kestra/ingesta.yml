@@ -4,7 +4,7 @@ description: "Refresca la OBT (HOTELS_DB.OBT.OBT_RESERVAS) ejecutando el flujo d
 tasks:
   - id: lanzar_pset2
     type: io.kestra.plugin.core.flow.Subflow
-    namespace: hoteles
-    flowId: pipeline_principal   # ajustar al id del flujo orquestador de su PSet 2
+    namespace: pset2.hotels
+    flowId: hotel_03_elt_pipeline   # dbt (Bronze > Silver > Gold + pruebas) y Spark (OBT) del PSet 2
     wait: true
     transmitFailed: true

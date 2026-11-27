@@ -15,8 +15,9 @@ try: re = pd.read_csv("docs/reentrenamientos.csv")
 except Exception: re = pd.DataFrame()
 piso = config.CV_MEDIA - 2 * config.CV_STD
 st.title("Modelo de cancelaciones: monitoreo por lote")
-st.caption(f"Utilidad opción A (PSet 1): efectividad {config.EFECTIVIDAD:.0%}, costo {config.COSTO_INTERVENCION:.0f} USD por "
-           "intervención. Son supuestos hasta que el piloto A/B (docs/piloto_ab.md) los mida.")
+st.caption(f"Utilidad opción A (fórmula de PSet 1). Efectividad {config.EFECTIVIDAD:.0%} (escenario medio de PSet 1) y costo "
+           f"{config.COSTO_INTERVENCION:.0f} USD por intervención (supuesto propio, no viene de PSet 1). Ambos son supuestos "
+           "hasta que el piloto A/B (docs/piloto_ab.md) los mida.")
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Utilidad modelo (total)", f"${mon.utilidad_usd.sum():,.0f}")
 c2.metric("vs regla de negocio", f"${(mon.utilidad_usd - mon.utilidad_baseline_usd).sum():,.0f}")

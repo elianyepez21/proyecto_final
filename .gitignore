@@ -9,3 +9,15 @@ mlartifacts/
 pgdata/
 modelos/
 backup_pset3_v1/
+
+# Archivos de trabajo y secretos
+Claude outputs/
+build_kestra.log
+.env_encoded
+*.log
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml

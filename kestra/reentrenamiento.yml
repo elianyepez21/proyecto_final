@@ -13,18 +13,20 @@ tasks:
   - id: entrenar_challenger
     type: io.kestra.plugin.scripts.shell.Commands
     taskRunner: { type: io.kestra.plugin.core.runner.Process }
-    workingDir: /workspace
     commands:
+      - TAREA=$(pwd)
+      - cd /workspace
       - python -m src.reentrenar_cli --razon "{{ inputs.razon }}" --ventana-meses {{ inputs.ventana_meses }} --salida docs/ultimo_reentrenamiento.json
-    outputFiles: ["docs/ultimo_reentrenamiento.json"]
+      - cp docs/ultimo_reentrenamiento.json "$TAREA/ultimo_reentrenamiento.json"
+    outputFiles: ["ultimo_reentrenamiento.json"]
   - id: aprobacion_humana
     type: io.kestra.plugin.core.flow.Pause
     description: "Revisar docs/ultimo_reentrenamiento.json (champion vs challenger en el mismo lote). Reanudar = aprobar; cancelar = rechazar."
   - id: promover_alias
     type: io.kestra.plugin.scripts.shell.Commands
     taskRunner: { type: io.kestra.plugin.core.runner.Process }
-    workingDir: /workspace
     commands:
+      - cd /workspace
       - |
         V=$(python -c "import json;print(json.load(open('docs/ultimo_reentrenamiento.json'))['version_challenger'])")
         python -m src.reentrenar --promover $V

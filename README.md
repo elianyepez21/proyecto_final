@@ -11,17 +11,18 @@ src/           datos.py · pipeline.py (PSet 3, sin cambios) · evaluacion.py ·
 api/           main.py · esquemas.py · Dockerfile · requirements.txt
 monitoreo/     deriva.py (PSI, KS, χ²) · alertas.py · simular.py · subgrupos.py · cargar_snowflake.py
 kestra/        ingesta.yml · produccion_lotes.yml · monitoreo.yml · reentrenamiento.yml · Dockerfile
+dbt/ · spark/   PSet 2: capas Bronze/Silver/Gold (dbt) y OBT con validación de joins (Spark)
 dashboard/     app.py (Streamlit)
 tests/         fixtures/ (modelo real + muestra real) · test_contrato · test_modelo · test_comportamiento · test_deriva · test_subgrupos
 scripts/       exportar_muestra.py · secretos_kestra.py
-docs/          piloto_ab.md · monitoreo.md · decision_despliegue.md · etica_y_retiro.md · cambios.md · trazabilidad.sql · CSV exportados
+docs/          arquitectura.png · modelo_dimensional.png · PSet4_memo_* (con anexos) · historial/ (memos y pitch de PSet 1–3) · piloto_ab.md · monitoreo.md · decision_despliegue.md · etica_y_retiro.md · cambios.md · trazabilidad.sql · CSV exportados
 .github/       workflows/ci.yml · cd.yml
 ```
 
 ## Orden de ejecución (desde cero)
 1. `cp .env.example .env` y completar credenciales (no hay contraseñas por defecto). `python scripts/secretos_kestra.py` agrega los secretos de Kestra a `.env`.
 2. Entorno: Python 3.14, `pip install -r requirements.txt` y `pip install "protobuf>=6.32.1,<7"`.
-3. Tener la OBT en Snowflake (PSet 2). `docker compose up -d mlflow-db mlflow`.
+3. **Datos (PSet 2): fuente → RAW → BRONZE → SILVER → GOLD → OBT.** Crear el rol/warehouse de Snowflake (`PSET2_ROLE`, `WH_PSET2`) y las variables de `.env`. `docker compose build spark` (imagen `pset2-spark`). En Kestra importar los flujos `hotel_00_setup_raw`, `hotel_01_ingest_raw`, `hotel_02_backfill_raw` y `hotel_03_elt_pipeline` de `kestra/` (el último clona el repo indicado en su variable `repo_url`; apúntala a este repositorio) y ejecutar `hotel_00_setup_raw` y luego `hotel_02_backfill_raw` (carga los 26 meses a RAW con reintentos y, al final, lanza la transformación: `dbt build` sobre `dbt/` → BRONZE, SILVER, GOLD con 79 pruebas, y Spark sobre `spark/` → `OBT.OBT_RESERVAS` con 15 verificaciones de joins). Resultado esperado: RAW 119.390 · BRONZE 119.390 · SILVER 87.230 · GOLD 87.230 · OBT 87.230 filas (el aviso WARNING por *Non Refund* es intencional). Después: `docker compose up -d mlflow-db mlflow`.
 4. Modelo registrado: ejecutar los notebooks 01-05 del PSet 3 (Restart + Run All); crea `cancelacion-hoteles-modelo` (v1 `@champion`, v2 `@challenger`).
 5. Fixture de pruebas con el modelo real: `python scripts/exportar_muestra.py` (muestra real de 5.000 reservas) y `python tests/fixtures/preparar_fixture.py`.
 6. Pruebas: `pytest -q`.

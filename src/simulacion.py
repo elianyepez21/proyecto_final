@@ -11,7 +11,15 @@ def partir_en_lotes(df_test: pd.DataFrame, n_lotes: int = 8, col_fecha: str = No
     col = col_fecha or (config.COL_FECHA if config.COL_FECHA in d.columns else None)
     if col:
         d = d.sort_values(col, kind="stable")
-    return [g.reset_index(drop=True) for g in np.array_split(d, n_lotes)]
+    # corte por posiciones (equivale a np.array_split pero devuelve siempre DataFrames, también con numpy 2.5/pandas 3)
+    n = len(d)
+    base, resto = divmod(n, n_lotes)
+    lotes, ini = [], 0
+    for i in range(n_lotes):
+        fin = ini + base + (1 if i < resto else 0)
+        lotes.append(d.iloc[ini:fin].reset_index(drop=True))
+        ini = fin
+    return lotes
 
 
 def inducir_deriva(lote: pd.DataFrame, semilla: int = 7) -> pd.DataFrame:

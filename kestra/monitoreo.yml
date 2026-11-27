@@ -14,7 +14,6 @@ tasks:
   - id: a_snowflake
     type: io.kestra.plugin.scripts.shell.Commands
     taskRunner: { type: io.kestra.plugin.core.runner.Process }
-    workingDir: /workspace
     env:
       SNOWFLAKE_ACCOUNT: "{{ secret('SNOWFLAKE_ACCOUNT') }}"
       SNOWFLAKE_USER: "{{ secret('SNOWFLAKE_USER') }}"
@@ -22,10 +21,11 @@ tasks:
       SNOWFLAKE_ROLE: "{{ secret('SNOWFLAKE_ROLE') }}"
       SNOWFLAKE_WAREHOUSE: "{{ secret('SNOWFLAKE_WAREHOUSE') }}"
     commands:
+      - cd /workspace
       - python -m monitoreo.cargar_snowflake --monitoreo docs/monitoreo.csv --alertas docs/alertas.csv
   - id: resumen_alertas
     type: io.kestra.plugin.scripts.shell.Commands
     taskRunner: { type: io.kestra.plugin.core.runner.Process }
-    workingDir: /workspace
     commands:
+      - cd /workspace
       - python -c "import pandas as pd; a=pd.read_csv('docs/alertas.csv'); print(a.groupby(['lote_id','severidad']).size())"
