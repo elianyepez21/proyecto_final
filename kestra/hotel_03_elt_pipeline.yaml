@@ -8,7 +8,7 @@ labels:
   capa: transformacion
 
 variables:
-  repo_url: "https://github.com/elianyepez21/pset_2.git"
+  repo_url: "https://github.com/elianyepez21/proyecto_final.git"
   branch: main
 
 tasks:
