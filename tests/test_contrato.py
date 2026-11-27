@@ -22,7 +22,7 @@ def test_modelo_trazabilidad(cliente):
 def test_predecir_forma_respuesta(cliente):
     r = cliente.post("/predecir", json={"reservas": [RESERVA_OK]}); assert r.status_code == 200
     p = r.json()["predicciones"][0]
-    assert 0 <= p["probabilidad_cancelacion"] <= 1
+    assert p["prediccion_id"] and 0 <= p["probabilidad_cancelacion"] <= 1
     assert p["accion"] in {"OFRECER_INCENTIVO", "SIN_ACCION"} and p["motor"] == "modelo"
     assert p["cancela_predicho"] == (p["probabilidad_cancelacion"] >= p["umbral"])
 

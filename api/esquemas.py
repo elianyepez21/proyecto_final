@@ -83,6 +83,7 @@ class SolicitudPrediccion(BaseModel):
 
 
 class Prediccion(BaseModel):
+    prediccion_id: str
     id_externo: Optional[str]
     probabilidad_cancelacion: float
     umbral: float

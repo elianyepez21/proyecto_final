@@ -76,7 +76,8 @@ async def metricas_sistema(request: Request, call_next):
         raise
     if resp.status_code >= 500:
         CONTADORES["errores"] += 1
-    LATENCIAS.append((time.perf_counter() - t0) * 1000)
+    if request.url.path == "/predecir":   # solo predicciones: los chequeos de salud (Docker, cada 30 s) diluirían la mediana
+        LATENCIAS.append((time.perf_counter() - t0) * 1000)
     return resp
 
 
@@ -135,9 +136,10 @@ def predecir(solicitud: SolicitudPrediccion, lote_id: str = None):
     for r, p in zip(solicitud.reservas, proba):
         cancela = bool(p >= umbral)
         accion = "OFRECER_INCENTIVO" if cancela else "SIN_ACCION"
-        salida.append(Prediccion(id_externo=r.id_externo, probabilidad_cancelacion=round(float(p), 6),
+        pid = str(uuid.uuid4())
+        salida.append(Prediccion(prediccion_id=pid, id_externo=r.id_externo, probabilidad_cancelacion=round(float(p), 6),
                                  umbral=umbral, cancela_predicho=cancela, accion=accion, motor=motor))
-        filas.append({"prediccion_id": str(uuid.uuid4()), "id_externo": r.id_externo, "lote_id": lote_id,
+        filas.append({"prediccion_id": pid, "id_externo": r.id_externo, "lote_id": lote_id,
                       "modelo_nombre": config.NOMBRE_MODELO, "modelo_version": ESTADO["version"],
                       "run_id": ESTADO["run_id"], "dataset_hash": ESTADO["dataset_hash"], "motor": motor,
                       "probabilidad": float(p), "umbral": umbral, "accion": accion,

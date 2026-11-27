@@ -1,6 +1,6 @@
 # Cambios respecto a PSet 1–3 (qué se corrigió y por qué)
 
-> Las retroalimentaciones de PSet 2 y PSet 3 aún no están disponibles; se agregan aquí cuando lleguen. La del PSet 1 es literal.
+> La retroalimentación de los PSet 1 y 3 es literal (sección siguiente y fila 1). El PSet 2 no recibió observaciones (calificación máxima): no hay correcciones pendientes de ese PSet.
 
 | # | Documento | Observación / hallazgo | Corrección o decisión nueva | Dónde |
 |---|---|---|---|---|
@@ -24,3 +24,23 @@
 | 18 | PSet 4 | El panel decía que el costo de 10 USD venía de PSet 1; es un supuesto propio | El panel y los documentos lo declaran como supuesto propio | `dashboard/app.py`, `docs/piloto_ab.md` |
 | 19 | PSet 4 | El criterio de subgrupos marcó 2 falsos positivos (`Contract`, `Offline TA/TO`) y no marcó a `Direct` ni `Complementary` | Se reporta la limitación sin cambiar el criterio a posteriori y se listan las preocupaciones reales | `docs/etica_y_retiro.md` |
 
+
+## Retroalimentación del PSet 3 (calificado), comentario por comentario
+
+| # | Criterio (nota) | Observación literal | Qué se cambió | Dónde |
+|---|---|---|---|---|
+| P3-1 | EDA y features (9) | «Justifica el uso de Spearman frente a Pearson e incluye el análisis de valores atípicos con IQR y Z-score.» | La justificación (variables asimétricas y de cola larga, objetivo binario, relación monótona; Pearson se distorsiona con extremos) y el uso de dos criterios de atípicos quedaron escritos en el notebook y en el memo. Se reportan conteos IQR y Z-score por variable y no se elimina ningún registro | `notebooks/01_eda.ipynb` (celdas 6–7), memo PSet 3 §1 |
+| P3-2 | Líneas base y candidatos (7.5) | «Falta un modelo fundacional y reportar los resultados, la muestra y la métrica de la prueba con el LLM.» | Prueba real con un LLM (Gemini, nivel gratuito, cero-shot, temperatura 0) sobre una muestra de 100 reservas (20 % de cancelación): PR-AUC 0,354, ROC-AUC 0,627, 3,46 s por reserva, 0 respuestas inválidas; se descarta frente al boosting (≈ 0,60) y se declara que la muestra es pequeña | `notebooks/03_baseline_candidatos.ipynb`, memo PSet 3 §5 |
+| P3-3 | Hiperparámetros (7.5) | «Las mejoras de XGBoost (+0.0055) y RandomForest (+0.0076) son menores que la desviación entre pliegues. No son mejoras concluyentes.» | Se acepta: el memo dice que ninguna mejora supera el ruido (XGBoost +0,0056 con desviación 0,0272; LightGBM +0,0094 con 0,0311; RandomForest +0,0076 con 0,0219) y que los hiperparámetros se conservan como el mejor valor observado, no como mejora real. (La diferencia de 0,0001 con la cifra del profesor es de redondeo: 0,6122 − 0,6067 vs. valores sin redondear.) | `docs/mejora_tuning.csv`, memo PSet 3 §6 |
+| P3-4 | MLflow (9.5) | «Completa los tags de fase de las 67 corridas que quedaron sin identificar.» | El experimento se volvió a ejecutar desde cero: las 103 corridas llevan el tag `fase` (tuning 90, candidato 6, tuning_padre 3, final 2, baseline 2), además de `commit_git`, `dataset_hash` y `tabla_origen`. Comprobado sobre `corridas.csv`: 0 corridas sin `fase` | `docs/corridas.csv` |
+| P3-5 | Selección y negocio (8) | «XGBoost y LightGBM empatan técnicamente en CV. Define el criterio de desempate antes de consultar el hold-out.» | El criterio quedó escrito en el notebook **antes** de la celda que evalúa Test y se verifica con una aserción: gana el mayor CV PR-AUC ajustado; si la diferencia (0,0025) no supera la desviación entre pliegues (0,0311) hay empate técnico y gana la menor desviación (XGBoost: 0,0272 vs. 0,0311). Se retiró la latencia como argumento de desempate porque se mide en Test. Limitación declarada: la regla se formalizó en el código después de recibir esta observación; el champion elegido no cambió (se había elegido por mayor CV) | `notebooks/05_seleccion.ipynb` (celdas 6–7), memo PSet 3 §7 |
+| P3-6 | Reproducibilidad (8.5) | «Falta ejecutar los notebooks; no hay resultados pre-ejecutados. El exceso de contenido del memo (que no aporta) puede ir a los anexos.» | Los siete notebooks se entregan con la salida guardada (los de PSet 3 ejecutados con Restart + Run All; en el 05 se agregó después la regla de desempate y su salida se produjo ejecutando solo esa celda, para no volver a registrar versiones del modelo y romper la trazabilidad del PSet 4); el memo del PSet 3 se redujo a 5 páginas y el detalle (tablas y figuras completas) se queda en los notebooks y en `docs/` | `notebooks/01`–`07`, `docs/PSet3_memo_*.pdf` |
+
+## Cambios de decisiones y de integración (guía del PSet 4, sección 10)
+
+| # | Qué | Decisión | Dónde |
+|---|---|---|---|
+| D-1 | Respuesta de `/predecir` | Devuelve `prediccion_id` (el mismo uuid que se guarda en `PROD.PREDICCIONES`), como pide la guía | `api/main.py`, `api/esquemas.py`, `tests/test_contrato.py` |
+| D-2 | Juicio humano (PSet 1) | Se revisó: reconfirmación e incentivo pasan a automáticos (el modelo marca ≈ 70 % de las reservas y aprobar cada una es inviable); el gerente de ingresos aprueba depósitos, anticipos, sobreventa y la promoción de modelos | `docs/etica_y_retiro.md`, memo §8 |
+| D-3 | Gráfico de resultado de negocio | Marca el lote con deriva inducida (L06) y el reentrenamiento (evaluado en L08, challenger no promovido, +0,29 %) | `notebooks/07_negocio_etica.ipynb`, `docs/fig_utilidad_lotes.png` |
+| D-4 | Memos e historial | Memos de los PSets 1–3 y pitch en `docs/historial/`; memo del PSet 4 con anexos en `docs/` | `docs/` |
