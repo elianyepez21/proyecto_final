@@ -1,3 +1,109 @@
-SELECT COUNT(*) AS total_columnas
-FROM HOTELS_DB.INFORMATION_SCHEMA.COLUMNS
-WHERE TABLE_SCHEMA = 'OBT' AND TABLE_NAME = 'OBT_RESERVAS';
+id: hotel_01_ingest_raw
+namespace: pset2.hotels
+description: |
+  Ingesta mensual de reservas hacia Snowflake RAW. Cada ejecución carga UN lote (un mes de llegada).
+  - Trigger: el día 1 de cada mes a las 02:00 (America/Guayaquil) carga el mes cerrado anterior.
+  - Idempotencia: borra el lote antes de insertarlo, así reintentar o repetir un backfill no duplica datos.
+  - Retries: backoff exponencial (4 intentos) en descarga, subida y carga.
+  - Backfill: pestaña Triggers > Backfill (2015-08-01 a 2017-09-01) o ejecutar el flujo hotel_02_backfill_raw.
+labels:
+  capa: raw
+  fuente: hotel-booking-demand
+
+concurrency:
+  limit: 1
+  behavior: QUEUE
+
+inputs:
+  - id: batch_month
+    type: STRING
+    defaults: "2015-07"
+    description: Mes de llegada a cargar (yyyy-MM). Solo se usa en ejecuciones manuales; el trigger lo calcula solo.
+  - id: source_url
+    type: STRING
+    defaults: "https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2020/2020-02-11/hotels.csv"
+
+variables:
+  lote: "{{ trigger.date is defined ? (trigger.date | dateAdd(-1, 'MONTHS') | date('yyyy-MM')) : inputs.batch_month }}"
+  anio: "{{ render(vars.lote) | split('-') | first }}"
+  mes_num: "{{ render(vars.lote) | split('-') | last | number }}"
+
+pluginDefaults:
+  - type: io.kestra.plugin.jdbc.snowflake
+    values:
+      url: "jdbc:snowflake://{{ secret('SNOWFLAKE_ACCOUNT') }}.snowflakecomputing.com"
+      username: "{{ secret('SNOWFLAKE_USER') }}"
+      password: "{{ secret('SNOWFLAKE_PASSWORD') }}"
+      role: "{{ secret('SNOWFLAKE_ROLE') }}"
+      warehouse: "{{ secret('SNOWFLAKE_WAREHOUSE') }}"
+      database: "{{ secret('SNOWFLAKE_DATABASE') }}"
+
+tasks:
+  - id: descargar_fuente
+    type: io.kestra.plugin.core.http.Download
+    uri: "{{ inputs.source_url }}"
+    retry:
+      type: exponential
+      interval: PT10S
+      maxInterval: PT2M
+      maxAttempt: 4
+
+  - id: subir_a_stage
+    type: io.kestra.plugin.jdbc.snowflake.Upload
+    from: "{{ outputs.descargar_fuente.uri }}"
+    stageName: "@HOTELS_DB.RAW.STG_HOTEL_FILES"
+    prefix: hotels
+    fileName: hotels.csv
+    compress: true
+    retry:
+      type: exponential
+      interval: PT10S
+      maxInterval: PT2M
+      maxAttempt: 4
+
+  - id: borrar_lote_previo
+    type: io.kestra.plugin.jdbc.snowflake.Query
+    sql: |
+      DELETE FROM RAW.HOTEL_BOOKINGS_RAW WHERE _BATCH_ID = '{{ render(vars.lote) }}'
+    retry:
+      type: exponential
+      interval: PT10S
+      maxInterval: PT2M
+      maxAttempt: 4
+
+  - id: cargar_lote
+    type: io.kestra.plugin.jdbc.snowflake.Query
+    sql: |
+      INSERT INTO RAW.HOTEL_BOOKINGS_RAW (HOTEL, IS_CANCELED, LEAD_TIME, ARRIVAL_DATE_YEAR, ARRIVAL_DATE_MONTH, ARRIVAL_DATE_WEEK_NUMBER, ARRIVAL_DATE_DAY_OF_MONTH, STAYS_IN_WEEKEND_NIGHTS, STAYS_IN_WEEK_NIGHTS, ADULTS, CHILDREN, BABIES, MEAL, COUNTRY, MARKET_SEGMENT, DISTRIBUTION_CHANNEL, IS_REPEATED_GUEST, PREVIOUS_CANCELLATIONS, PREVIOUS_BOOKINGS_NOT_CANCELED, RESERVED_ROOM_TYPE, ASSIGNED_ROOM_TYPE, BOOKING_CHANGES, DEPOSIT_TYPE, AGENT, COMPANY, DAYS_IN_WAITING_LIST, CUSTOMER_TYPE, ADR, REQUIRED_CAR_PARKING_SPACES, TOTAL_OF_SPECIAL_REQUESTS, RESERVATION_STATUS, RESERVATION_STATUS_DATE, _BATCH_ID, _SOURCE_FILE)
+      SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32, '{{ render(vars.lote) }}', METADATA$FILENAME
+      FROM @RAW.STG_HOTEL_FILES/hotels/hotels.csv.gz (FILE_FORMAT => 'RAW.FF_HOTEL_CSV')
+      WHERE $4 = '{{ render(vars.anio) }}'
+        AND $5 = DECODE({{ render(vars.mes_num) }}, 1,'January',2,'February',3,'March',4,'April',5,'May',6,'June',7,'July',8,'August',9,'September',10,'October',11,'November',12,'December')
+    retry:
+      type: exponential
+      interval: PT10S
+      maxInterval: PT2M
+      maxAttempt: 4
+
+  - id: contar_lote
+    type: io.kestra.plugin.jdbc.snowflake.Query
+    fetchType: FETCH_ONE
+    sql: |
+      SELECT COUNT(*) AS N FROM RAW.HOTEL_BOOKINGS_RAW WHERE _BATCH_ID = '{{ render(vars.lote) }}'
+
+  - id: reporte
+    type: io.kestra.plugin.core.log.Log
+    level: INFO
+    message: "Lote {{ render(vars.lote) }}: {{ outputs.contar_lote.row.N }} filas en RAW (0 es esperado después de 2017-08: la fuente es histórica)."
+
+errors:
+  - id: aviso_error
+    type: io.kestra.plugin.core.log.Log
+    level: ERROR
+    message: "Falló la ingesta del lote {{ render(vars.lote) }} (ejecución {{ execution.id }}). Revisar logs y reintentar: es idempotente."
+
+triggers:
+  - id: mensual
+    type: io.kestra.plugin.core.trigger.Schedule
+    cron: "0 2 1 * *"
+    timezone: America/Guayaquil
