@@ -1,5 +1,7 @@
 # Proyecto Final: cancelaciones de reservas hoteleras (PSet 4)
 
+**Demo en video (máx. 7 min):** https://youtu.be/jde8i3aIBAY
+
 Servicio en producción, monitoreo, reentrenamiento y comunicación del modelo del PSet 3 (champion XGBoost, τ = 0,18).
 **Métrica de negocio:** opción A del PSet 1 — por reserva intervenida, `cancela × efectividad × ingreso − costo` (ingreso = adr × noches;
 efectividad 20 %, costo 10 USD). Ambos valores son **supuestos** hasta que el piloto A/B ([docs/piloto_ab.md](docs/piloto_ab.md)) los mida.
