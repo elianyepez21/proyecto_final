@@ -29,10 +29,12 @@ docs/          arquitectura.png · modelo_dimensional.png · PSet4_memo_* (con a
 5. Fixture de pruebas con el modelo real: `python scripts/exportar_muestra.py` (muestra real de 5.000 reservas) y `python tests/fixtures/preparar_fixture.py`.
 6. Pruebas: `pytest -q`.
 7. `docker compose up -d --build api kestra dashboard`; comprobar `curl localhost:8000/salud` y `curl localhost:8000/modelo`.
-8. En Kestra (localhost:8080) importar `kestra/*.yml`. Ejecutar `produccion_lotes` (8 lotes, deriva inducida en el 6) → se dispara `monitoreo`.
+8. En Kestra (localhost:8080) importar `kestra/*.yml` (namespace `hoteles`). Ejecutar `produccion_lotes` (8 lotes, deriva inducida en el 6) → `monitoreo` está encadenado a su éxito; si `produccion_lotes` termina en WARNING por un reintento y `monitoreo` no arranca solo, ejecutarlo a mano.
 9. Dashboard en `localhost:8501`; exports en `docs/` (predicciones, monitoreo, alertas, deriva_features, reentrenamientos, subgrupos).
 10. Reentrenamiento: flujo `reentrenamiento` → revisar `docs/ultimo_reentrenamiento.json` → reanudar para aprobar.
-11. Rollback: `python -m src.reentrenar --rollback <versión_previa>` + `POST /admin/recargar`.
+11. Rollback: `python -m src.reentrenar --rollback <versión_previa>` + `POST /admin/recargar` con la cabecera `x-admin-token` (valor de `ADMIN_TOKEN` en `.env`).
+
+Nota de reproducibilidad: al repetir el paso 4 se crean modelos nuevos, con `run_id` distintos a los citados en el memo (champion v1 `4552f166…`, challenger v3 `4f7cf7e1…`); la v3 sale del flujo `reentrenamiento` (paso 10). Las cifras deben ser parecidas, no idénticas.
 
 Prueba rápida sin Snowflake ni MLflow: `MODELO_URI=tests/fixtures/modelo_fixture python -m monitoreo.simular --csv tests/fixtures/muestra.csv --sin-reentrenar`.
 
